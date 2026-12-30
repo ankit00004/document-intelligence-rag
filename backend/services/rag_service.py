@@ -8,17 +8,14 @@ from backend.services.vector_store import (
     search_similar_documents
 )
 
-# Load environment variables
 load_dotenv()
 
-# Get Gemini API key
 api_key = os.getenv("GEMINI_API_KEY")
 
 if not api_key:
     raise ValueError("GEMINI_API_KEY not found in .env file")
 
 
-# Initialize Gemini Chat Model
 llm = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash-lite",
     google_api_key=api_key,
@@ -26,32 +23,32 @@ llm = ChatGoogleGenerativeAI(
 )
 
 
-def ask_question(question: str):
+def ask_question(question: str, filename: str):
     """
-    Answer user questions using retrieved PDF content
-    and return source filename and page references.
+    Answer questions using only the selected PDF document.
     """
 
     if not question or not question.strip():
         raise ValueError("Question cannot be empty.")
 
-    # Load FAISS vector database
+    if not filename or not filename.strip():
+        raise ValueError("Document filename cannot be empty.")
+
     vector_store = load_vector_store("vectorstore")
 
-    # Retrieve relevant document chunks
     relevant_chunks = search_similar_documents(
-        vector_store,
-        question,
+        vector_store=vector_store,
+        query=question,
+        source_filename=filename,
         k=3
     )
 
     if not relevant_chunks:
         return {
-            "answer": "No relevant information found in the uploaded document.",
+            "answer": "No relevant information found in the selected document.",
             "sources": []
         }
 
-    # Combine retrieved chunks into context
     context = "\n\n".join(
         f"[Source: {chunk.metadata.get('source', 'Unknown')}, "
         f"Page: {chunk.metadata.get('page_number', 'Unknown')}]\n"
@@ -59,7 +56,6 @@ def ask_question(question: str):
         for chunk in relevant_chunks
     )
 
-    # Create prompt
     prompt = f"""
 You are a helpful document assistant.
 
@@ -68,7 +64,7 @@ provided in the context below.
 
 If the answer is not available in the context,
 clearly say that the information was not found
-in the uploaded document.
+in the selected document.
 
 Do not invent facts or sources.
 
@@ -81,10 +77,8 @@ Question:
 Answer:
 """
 
-    # Generate answer using Gemini
     response = llm.invoke(prompt)
 
-    # Extract clean text response
     if isinstance(response.content, list):
         answer = "\n".join(
             item["text"]
@@ -95,20 +89,16 @@ Answer:
     else:
         answer = response.content
 
-    # Collect source information
     sources = []
-
     seen_sources = set()
 
     for chunk in relevant_chunks:
-
         source = chunk.metadata.get("source", "Unknown")
         page_number = chunk.metadata.get("page_number", "Unknown")
 
         source_key = (source, page_number)
 
         if source_key not in seen_sources:
-
             seen_sources.add(source_key)
 
             sources.append({

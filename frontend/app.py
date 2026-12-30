@@ -9,7 +9,6 @@ st.set_page_config(
     layout="wide"
 )
 
-# Backend API URL
 API_URL = "http://127.0.0.1:8000"
 
 # Initialize session state
@@ -60,7 +59,8 @@ with st.sidebar:
                     response.raise_for_status()
                     result = response.json()
 
-                    st.session_state.uploaded_filename = uploaded_file.name
+                    # Clear previous conversation
+                    st.session_state.uploaded_filename = result["filename"]
                     st.session_state.chat_history = []
 
                 st.success("PDF processed successfully!")
@@ -93,17 +93,13 @@ for message in st.session_state.chat_history:
 
         st.markdown(message["content"])
 
-        # Display source references
         if message["role"] == "assistant" and message.get("sources"):
 
             with st.expander("📚 View Sources"):
 
                 for source in message["sources"]:
-
                     st.write(f"📄 **{source['filename']}**")
-                    st.caption(
-                        f"Page: {source['page_number']}"
-                    )
+                    st.caption(f"Page: {source['page_number']}")
 
 
 # Question input
@@ -118,7 +114,6 @@ if question:
 
     else:
 
-        # Display user question
         st.session_state.chat_history.append({
             "role": "user",
             "content": question
@@ -127,7 +122,6 @@ if question:
         with st.chat_message("user"):
             st.markdown(question)
 
-        # Get AI response
         with st.chat_message("assistant"):
 
             with st.spinner("Searching your document..."):
@@ -135,7 +129,10 @@ if question:
                 try:
                     response = requests.post(
                         f"{API_URL}/chat/ask",
-                        json={"question": question},
+                        json={
+                            "question": question,
+                            "filename": st.session_state.uploaded_filename
+                        },
                         timeout=120
                     )
 
@@ -145,25 +142,20 @@ if question:
                     answer = result["answer"]
                     sources = result.get("sources", [])
 
-                    # Display answer
                     st.markdown(answer)
 
-                    # Display source references
                     if sources:
 
                         with st.expander("📚 View Sources"):
 
                             for source in sources:
-
                                 st.write(
                                     f"📄 **{source['filename']}**"
                                 )
-
                                 st.caption(
                                     f"Page: {source['page_number']}"
                                 )
 
-                    # Save answer and sources in chat history
                     st.session_state.chat_history.append({
                         "role": "assistant",
                         "content": answer,

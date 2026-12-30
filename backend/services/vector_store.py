@@ -10,20 +10,13 @@ def create_vector_store(
     source_filename: str,
     path: str = "vectorstore"
 ):
-    """
-    Add PDF text chunks to an existing FAISS database
-    or create a new database if one does not exist.
-    """
-
     if not chunks:
         raise ValueError("No text chunks provided.")
 
     texts = []
     metadatas = []
 
-    # Prepare text and metadata
     for chunk in chunks:
-
         texts.append(chunk["text"])
 
         metadatas.append({
@@ -31,19 +24,15 @@ def create_vector_store(
             "source": source_filename
         })
 
-    # Check whether FAISS database already exists
     index_path = Path(path) / "index.faiss"
 
     if index_path.exists():
-
-        # Load existing database
         vector_store = FAISS.load_local(
             folder_path=path,
             embeddings=embeddings,
             allow_dangerous_deserialization=True
         )
 
-        # Add new PDF chunks to existing database
         vector_store.add_texts(
             texts=texts,
             metadatas=metadatas
@@ -52,8 +41,6 @@ def create_vector_store(
         print(f"Added {len(texts)} chunks from {source_filename}")
 
     else:
-
-        # Create a new FAISS database
         vector_store = FAISS.from_texts(
             texts=texts,
             embedding=embeddings,
@@ -66,20 +53,11 @@ def create_vector_store(
 
 
 def save_vector_store(vector_store, path: str = "vectorstore"):
-    """
-    Save FAISS database locally.
-    """
-
     vector_store.save_local(path)
-
     print(f"Vector database saved at: {path}")
 
 
 def load_vector_store(path: str = "vectorstore"):
-    """
-    Load previously saved FAISS database.
-    """
-
     index_path = Path(path) / "index.faiss"
 
     if not index_path.exists():
@@ -99,15 +77,17 @@ def load_vector_store(path: str = "vectorstore"):
 def search_similar_documents(
     vector_store,
     query: str,
+    source_filename: str,
     k: int = 3
 ):
     """
-    Find relevant document chunks with source metadata.
+    Search only within the selected PDF document.
     """
 
     results = vector_store.similarity_search(
         query=query,
-        k=k
+        k=k,
+        filter={"source": source_filename}
     )
 
     return results

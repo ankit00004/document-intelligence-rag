@@ -1,6 +1,8 @@
 
 from types import SimpleNamespace
 
+import pytest
+
 from backend.services import rag_service
 
 
@@ -41,10 +43,9 @@ def test_ask_question_returns_answer_and_sources(monkeypatch):
     monkeypatch.setattr(
         rag_service,
         "search_similar_documents",
-        lambda store, query, k: fake_chunks
+        lambda vector_store, query, source_filename, k: fake_chunks
     )
 
-    # Replace complete Gemini LLM object
     monkeypatch.setattr(
         rag_service,
         "llm",
@@ -52,7 +53,8 @@ def test_ask_question_returns_answer_and_sources(monkeypatch):
     )
 
     result = rag_service.ask_question(
-        "What are the technical skills mentioned?"
+        question="What are the technical skills mentioned?",
+        filename="resume.pdf"
     )
 
     assert "Python" in result["answer"]
@@ -71,10 +73,11 @@ def test_ask_question_returns_answer_and_sources(monkeypatch):
 
 def test_ask_question_rejects_empty_question():
 
-    import pytest
-
     with pytest.raises(ValueError, match="Question cannot be empty"):
-        rag_service.ask_question("   ")
+        rag_service.ask_question(
+            question="   ",
+            filename="resume.pdf"
+        )
 
 
 def test_ask_question_handles_duplicate_sources(monkeypatch):
@@ -105,7 +108,7 @@ def test_ask_question_handles_duplicate_sources(monkeypatch):
     monkeypatch.setattr(
         rag_service,
         "search_similar_documents",
-        lambda store, query, k: fake_chunks
+        lambda vector_store, query, source_filename, k: fake_chunks
     )
 
     monkeypatch.setattr(
@@ -115,7 +118,8 @@ def test_ask_question_handles_duplicate_sources(monkeypatch):
     )
 
     result = rag_service.ask_question(
-        "What skills are mentioned?"
+        question="What skills are mentioned?",
+        filename="resume.pdf"
     )
 
     assert len(result["sources"]) == 1
