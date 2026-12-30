@@ -1,26 +1,27 @@
 # AI-Powered Document Intelligence & RAG Chatbot
 
-An AI-powered document intelligence application that allows users to upload PDF documents and interact with their content using natural language. Built using Python, FastAPI, Google Gemini, LangChain, FAISS and Streamlit.
+An AI-powered document intelligence application that enables users to upload PDF documents and interact with their content using natural language. Built with Python, FastAPI, Google Gemini, LangChain, FAISS, and Streamlit.
 
 ## Overview
 
-The application uses Retrieval-Augmented Generation (RAG) to retrieve relevant information from uploaded PDF documents and generate context-aware answers.
+This project implements a Retrieval-Augmented Generation (RAG) pipeline to retrieve relevant information from PDF documents and generate context-aware answers using Google Gemini.
 
-Instead of manually searching through lengthy documents, users can ask questions and receive answers grounded in the document content, along with source filenames and page references.
+Users can upload documents, ask questions in natural language, and receive AI-generated responses grounded in the retrieved document content, with source filenames and page references for better traceability.
 
 ## Key Features
 
-- **PDF Upload:** Upload PDF documents through an interactive interface.
+- **PDF Upload:** Upload PDF documents through an interactive Streamlit interface.
 - **Text Extraction:** Extract text from PDF pages using PyMuPDF.
-- **Intelligent Text Chunking:** Split extracted content into smaller chunks using LangChain.
-- **Vector Embeddings:** Generate semantic embeddings using Google Gemini.
-- **Vector Database:** Store and retrieve document embeddings using FAISS.
+- **Intelligent Text Chunking:** Split extracted content into manageable chunks using LangChain.
+- **Vector Embeddings:** Generate semantic embeddings using Google Gemini Embedding.
+- **Vector Search:** Store and retrieve document embeddings using FAISS.
 - **Multiple Document Support:** Process multiple PDF documents sequentially.
-- **AI-Powered Question Answering:** Generate context-aware responses using Gemini.
-- **Source References:** Display source filenames and page numbers with answers.
-- **REST API:** Backend APIs developed using FastAPI.
-- **Interactive Interface:** User-friendly frontend built with Streamlit.
+- **RAG-Based Question Answering:** Generate context-aware answers using retrieved document content and Gemini.
+- **Source References:** Display source filenames and page numbers alongside answers.
+- **REST API:** Backend endpoints developed using FastAPI.
+- **Interactive Chat Interface:** Ask questions and view responses through Streamlit.
 - **Input Validation:** Validate uploaded PDF files and handle invalid requests.
+- **Automated Testing:** Test core application services using Pytest.
 
 ## Technology Stack
 
@@ -34,7 +35,7 @@ Instead of manually searching through lengthy documents, users can ask questions
 | RAG Framework          | LangChain        |
 | Vector Database        | FAISS            |
 | PDF Processing         | PyMuPDF          |
-| Environment Management | Python dotenv    |
+| Environment Management | Python-dotenv    |
 | Testing                | Pytest           |
 
 ## Project Architecture
@@ -44,7 +45,6 @@ document-intelligence-rag/
 │
 ├── backend/
 │   ├── main.py
-│   │
 │   ├── routes/
 │   │   ├── document_routes.py
 │   │   └── chat_routes.py
@@ -67,11 +67,12 @@ document-intelligence-rag/
 ├── vectorstore/
 │
 ├── tests/
-│   ├── test_pdf_processor.py
-│   ├── test_text_splitter.py
+│   ├── __init__.py
 │   ├── test_embeddings.py
-│   ├── test_vector_store.py
-│   └── test_rag_service.py
+│   ├── test_pdf_processor.py
+│   ├── test_rag_service.py
+│   ├── test_text_splitter.py
+│   └── test_vector_store.py
 │
 ├── .env.example
 ├── .gitignore
@@ -79,29 +80,29 @@ document-intelligence-rag/
 └── README.md
 ```
 
-## How It Works
+## Application Workflow
 
-1. User uploads a PDF document through the Streamlit interface.
-2. FastAPI receives and validates the uploaded PDF.
+1. User uploads a PDF through the Streamlit interface.
+2. FastAPI receives and validates the uploaded file.
 3. PyMuPDF extracts text while preserving page numbers.
 4. LangChain splits the extracted text into smaller chunks.
-5. Gemini generates embeddings for the text chunks.
-6. FAISS stores the embeddings with document metadata.
-7. User submits a natural-language question.
-8. FAISS retrieves the most relevant document chunks.
-9. Gemini generates an answer using the retrieved context.
-10. The application displays the answer with source document and page references.
+5. Google Gemini generates vector embeddings for the chunks.
+6. FAISS stores the embeddings along with document metadata.
+7. User submits a question through the chat interface.
+8. The RAG service retrieves relevant document chunks using similarity search.
+9. Google Gemini generates an answer using the retrieved context.
+10. The application displays the answer with source filenames and page references.
 
 ## Installation and Setup
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/document-intelligence-rag.git
+git clone https://github.com/ankit00004/document-intelligence-rag.git
 cd document-intelligence-rag
 ```
 
-### 2. Create a Virtual Environment
+### 2. Create a virtual environment
 
 ```bash
 python -m venv venv
@@ -110,107 +111,85 @@ python -m venv venv
 Activate it on Windows:
 
 ```powershell
-.\venv\Scripts\Activate
+.\venv\Scripts\Activate.ps1
 ```
 
-### 3. Install Dependencies
+### 3. Install dependencies
 
 ```bash
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 
-### 4. Configure Environment Variables
+### 4. Configure environment variables
 
-Create a `.env` file in the project root directory.
-
-Add your Google Gemini API key:
+Create a `.env` file in the project root and add your Gemini API key:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Do not commit your `.env` file or expose your API key publicly.
+Never commit your actual API key to GitHub.
 
-### 5. Start the Backend
-
-Open the first terminal and execute:
+### 5. Start the FastAPI backend
 
 ```bash
 python -m uvicorn backend.main:app --reload
 ```
 
-Backend API:
+Backend API: `http://127.0.0.1:8000`
 
-`http://127.0.0.1:8000`
+Interactive API documentation: `http://127.0.0.1:8000/docs`
 
-FastAPI Swagger Documentation:
+### 6. Start the Streamlit frontend
 
-`http://127.0.0.1:8000/docs`
-
-### 6. Start the Frontend
-
-Open a second terminal, activate the virtual environment and execute:
+Open another terminal, activate the virtual environment, and run:
 
 ```bash
 python -m streamlit run frontend/app.py
 ```
 
-Frontend:
-
-`http://localhost:8501`
+Frontend: `http://localhost:8501`
 
 ## API Endpoints
 
-| Method | Endpoint            | Description                            |
-| ------ | ------------------- | -------------------------------------- |
-| GET    | `/`                 | Check API status                       |
-| GET    | `/health`           | Health check                           |
-| POST   | `/documents/upload` | Upload and process PDF                 |
-| POST   | `/chat/ask`         | Ask questions about uploaded documents |
-
-### Example Chat Request
-
-```json
-{
-  "question": "What are the technical skills mentioned in the document?"
-}
-```
+| Method | Endpoint            | Description                           |
+| ------ | ------------------- | ------------------------------------- |
+| GET    | `/`                 | Check API status                      |
+| GET    | `/health`           | Health check                          |
+| POST   | `/documents/upload` | Upload and process a PDF              |
+| POST   | `/chat/ask`         | Ask a question about document content |
 
 ## Running Tests
 
-The project includes automated tests using Pytest.
-
-Run the complete test suite:
+Run the automated test suite:
 
 ```bash
 python -m pytest -v
 ```
 
-### Test Coverage
+The project test suite currently contains 13 passing tests covering PDF processing, text chunking, vector storage, and RAG service behaviour.
 
-- PDF text extraction and page metadata.
-- Text chunking and page number preservation.
-- Embedding generation wrapper.
-- FAISS database creation, saving, loading and searching.
-- RAG response generation and source references.
-- Empty question validation.
-- Duplicate source handling.
+## Security and Configuration
 
-The current automated test suite contains **11 passing tests**. External Gemini calls are mocked in unit tests to avoid unnecessary API requests.
+- API credentials are stored in environment variables.
+- `.env` is excluded from version control.
+- Uploaded PDFs and generated vector database files are excluded from Git tracking.
+- Uploaded files are validated before processing.
 
 ## Future Improvements
 
-- Document deletion and management.
-- Improved document processing and error handling.
-- Support for additional document formats.
-- Conversation history and session management.
-- Improved retrieval strategies and reranking.
-- Deployment and production monitoring.
+- Deploy the application to a cloud platform.
+- Add document management and deletion functionality.
+- Improve retrieval accuracy with advanced ranking strategies.
+- Add support for additional document formats.
+- Introduce user authentication and document-level access control.
 
 ## Author
 
 **Ankit Bhardwaj**
 
-GitHub: (https://github.com/ankit00004)
+- GitHub: [ankit00004](https://github.com/ankit00004)
 
-LinkedIn: (https://www.linkedin.com/)
+---
+
+_Built as a practical implementation of Retrieval-Augmented Generation, semantic search, and LLM-powered document intelligence._
