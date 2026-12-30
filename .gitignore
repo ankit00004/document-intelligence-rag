@@ -1,0 +1,19 @@
+# Python virtual environment
+venv/
+.venv/
+
+# Secret configuration
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Uploaded PDFs
+data/uploads/*
+
+# Generated vector database
+vectorstore/*
+
+# IDE settings
+.vscode/
